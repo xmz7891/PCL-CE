@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using PCL.Core.App;
 using PCL.Core.App.Localization;
 using PCL.Core.Minecraft.Profile;
@@ -393,8 +393,9 @@ public static partial class GameLaunch
             if (skipClientDownloads
                 && !GameDownload.McClientFilesAvailableLocally(InstanceList.McMcInstanceSelected!))
             {
-                RestrictedFeatures.Check("minecraft-launch-missing-files");
-                throw new CancelledException();
+                // 地区限制只应阻止“需要联网下载”的补全流程，不应阻止本地已经完整的实例启动。
+                // 即使本地检测不完整，也仅在跳过下载的情况下继续尝试启动，由游戏自行报缺文件。
+                McLaunchLog("地区限制：已跳过 Minecraft 文件补全，按本地文件尝试启动");
             }
 
             var launchLoader = _CreateLaunchLoader(skipClientDownloads);
